@@ -4,14 +4,33 @@ import Home from './pages/Home';
 import New from './pages/New';
 import PaletteDetail from './pages/PaletteDetail';
 import NavBar from './components/NavBar';
-import { Routes, Route } from 'react-router';
+import { Routes, Route, useNavigate } from 'react-router';
 import { useState } from 'react';
 
 function App() {
   const [palettes, setPalettes] = useState([]);
+  const navigate = useNavigate();
 
   function addPalette(newPalette) {
+    newPalette.id = palettes.length + 1;
     setPalettes([...palettes, newPalette]);
+  }
+
+  function updatePalette(updatedPalette) {
+    setPalettes(
+      palettes.map((p) => {
+        if (p.id === updatedPalette.id) {
+          return updatedPalette;
+        } else {
+          return p;
+        }
+      })
+    );
+  }
+
+  function deletePalette(id) {
+    setPalettes(palettes.filter((p) => p.id !== id));
+    navigate('/palettes');
   }
 
   const routes = [
@@ -25,11 +44,13 @@ function App() {
     },
     {
       path: '/palettes/:name',
-      element: <PaletteDetail palettes={palettes} />,
+      element: (
+        <PaletteDetail palettes={palettes} deletePalette={deletePalette} />
+      ),
     },
     {
       path: '/palettes/:id/edit',
-      element: <Edit palettes={palettes} />,
+      element: <Edit palettes={palettes} updatePalette={updatePalette} />,
     },
   ];
 
